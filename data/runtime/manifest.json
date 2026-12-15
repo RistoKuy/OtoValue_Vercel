@@ -1,0 +1,22 @@
+{
+  "model_version": "xgb-v1",
+  "model_name": "xgboost",
+  "features": [
+    "year",
+    "km_1",
+    "brand",
+    "machine_type",
+    "location",
+    "brand_type"
+  ],
+  "categorical_features": [
+    "brand",
+    "machine_type",
+    "location",
+    "brand_type"
+  ],
+  "model_sha256": "892d9295672ed05f25844b809ac6e9e2b4900b6ee0354c3531ea96224b06833f",
+  "dataset_sha256": "447af4181471362933a4e71f04cf7a51c72c7a610e2d4167669017ac8b208827",
+  "listing_rows": 21553,
+  "exported_at": "2026-12-15T07:18:39+00:00"
+}

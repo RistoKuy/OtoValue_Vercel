@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm --prefix frontend ci && npm --prefix frontend run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/v1/predictions.js": {
+      "maxDuration": 30,
+      "includeFiles": "data/runtime/{manifest,model,categories}.json"
+    },
+    "api/v1/health.js": {
+      "maxDuration": 10,
+      "includeFiles": "data/runtime/manifest.json"
+    },
+    "api/v1/models/active.js": {
+      "maxDuration": 10,
+      "includeFiles": "data/runtime/{manifest,metrics}.json"
+    },
+    "api/v1/stats/dataset.js": {
+      "maxDuration": 15,
+      "includeFiles": "data/runtime/listings.json"
+    },
+    "api/v1/brand-types/compatibility.js": {
+      "maxDuration": 10,
+      "includeFiles": "data/runtime/brand_types.json"
+    }
+  }
+}

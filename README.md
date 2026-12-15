@@ -50,33 +50,43 @@ Seluruh endpoint administratif dari proyek induk tidak disertakan dan mengembali
 ## Fase 3: Konfigurasi dan Struktur Proyek
 
 Struktur target:
-- `api/v1/`: lima Vercel Functions Node.js 22 (`health.js`, `predictions.js`, `models/active.js`, `stats/dataset.js`, `brand-types/compatibility.js`).
+- `api/v1/`: lima Vercel Functions Node.js 22 (`health.js`, `predictions.js`, `models/active.js`, `stats/dataset.js`, `brand-types/compatibility.js`) dengan `includeFiles` terpisah per fungsi di `vercel.json` sehingga hanya `predictions.js` yang memaketkan `model.json` (21 MB).
 - `lib/`: modul bisnis (`config.js`, `data.js`, `validate.js`, `tree.js`, `model.js`, `treeshap.js`, `compat.js`, `stats.js`, `http.js`).
 - `frontend/`: User Portal React + Vite + Tailwind CSS (entry tunggal `index.html`).
 - `data/runtime/`: hasil ekspor offline (`manifest.json`, `model.json`, `categories.json`, `metrics.json`, `listings.json`, `brand_types.json`).
 - `source/`: salinan beku `dataset.csv` dan `artifacts/xgb-v1/` dari proyek induk.
-- `tools/`: skrip Python 3.11 offline (`export_runtime.py`, `make_fixtures.py`).
+- `tools/`: skrip Python 3.11 offline (`export_runtime.py`, `make_fixtures.py`) serta server lokal opsional `local_server.mjs` untuk menjalankan `frontend/dist` dan `api/v1/*` secara lokal tanpa Vercel CLI login.
 - `tests/`: unit/parity test (`node --test`) dan Playwright E2E (`tests/e2e/test_user_portal.py`).
 
-Variabel environment (lihat `.env.example` setelah Task 1):
+Variabel environment (lihat `.env.example`):
 - `MIN_YEAR` (default `1930`), `MAX_YEAR` (default `2026`), `MAX_KM` (default `1000000`)
 - `RUNTIME_DATA_DIR` (default `data/runtime`)
-- `SOURCE_ARTIFACT_DIR`, `SOURCE_DATASET_PATH`, `E2E_BASE_URL`
+- `SOURCE_ARTIFACT_DIR` (default `source/artifacts/xgb-v1`), `SOURCE_DATASET_PATH` (default `source/dataset.csv`), `E2E_BASE_URL`
 - Frontend: `VITE_API_URL` (kosong = same-origin `/api/v1`), `VITE_API_TIMEOUT_MS` (default `20000`)
 
 ---
 
 ## Fase 4: Implementasi dan Ekspor Data Runtime
 
-Status saat ini: **persiapan selesai (direktori, aset sumber, `AGENTS.md`, dan rencana implementasi tersedia); eksekusi Task 1 sampai Task 11 belum dimulai.**
+Status saat ini: **seluruh Task 1 sampai Task 11 selesai; aplikasi ter-deploy dan terverifikasi pada Production Vercel (`https://otovalue-vercel.vercel.app`).**
 
 Alur ekspor offline (Task 1 & Task 2):
 ```powershell
-py -3.11 -m venv .venv
+C:\python\python313\cpython-3.11.15-windows-x86_64-none\python.exe -m venv .venv
 .venv\Scripts\python -m pip install -r tools/requirements.txt
 .venv\Scripts\python tools/export_runtime.py
-.venv\Scripts\python tools/make_fixtures.py
+# Output: exported xgb-v1: 21553 listings, 1883 brand/type pairs -> data\runtime
 ```
+
+Ukuran terukur `data/runtime/` (total 22.378.258 byte / ~21,34 MiB, di bawah batas 60 MB):
+- `model.json`: 21.019.853 byte
+- `listings.json`: 1.233.048 byte (21.553 baris `Bekas`/`Used`)
+- `brand_types.json`: 75.095 byte (1.883 pasangan unik terurut)
+- `categories.json`: 49.567 byte (`brand=46`, `machine_type=2`, `location=20`, `brand_type=1743`)
+- `manifest.json`: 534 byte
+- `metrics.json`: 161 byte
+
+Mesin inferensi JavaScript (`lib/tree.js`, `lib/model.js`, `lib/treeshap.js`) memuat `model.json` dan `categories.json` sekali per instance function, menggunakan `Math.fround` untuk parity float32 XGBoost serta Tree SHAP path-dependent (Algorithm 2).
 
 ---
 
@@ -102,8 +112,21 @@ $env:E2E_BASE_URL="http://localhost:3000"
 - Zero emoji dan zero hardcoded URL lokal pada `frontend/src/`.
 - E2E User Portal lulus pada 390px, 768px, 1440px, aksesibilitas keyboard, WCAG AA terang/gelap, dan 0 error console.
 
+### Pembuatan fixture referensi Python (Task 2)
+```powershell
+.venv\Scripts\python tools/make_fixtures.py
+# Output: wrote 305 parity cases, 6 stats cases, 10 compat cases
+```
+- `tests/fixtures/parity_cases.json`: 300 baris test split (`seed=42`) + 5 skenario (`tipikal`, `km-ekstrem`, `tahun-tua`, `asing`, `fallback-km2`) dari `Booster.predict` dan `pred_contribs=True`.
+- `tests/fixtures/stats_expected.json`: 6 set filter statistik dataset (termasuk hasil kosong).
+- `tests/fixtures/compat_expected.json`: 10 pasangan uji normalisasi dan kompatibilitas merek/tipe.
+
 ### Log hasil pengujian
-- Belum ada eksekusi. Hasil tiap task dan verifikasi Preview/Production akan dicatat di sini.
+- `2026-12-15`: `npm test` (65/65 PASS): `runtime_data.test.js` (6/6), `fixtures.test.js` (3/3), `validate.test.js` (18/18), `model.predict.test.js` (8/8, `max price diff Rp0`, `loadModel` ~209 ms), `model.shap.test.js` (6/6, `max shap diff Rp324,54`, aditivitas `<= Rp1.000`, rata-rata `predictRow` ~5,75 ms), `compat.test.js` (3/3), `stats.test.js` (3/3), `api.test.js` (11/11), `frontend_static.test.js` (7/7).
+- `2026-12-15`: `tests/e2e/test_user_portal.py` terhadap `node tools/local_server.mjs` (`http://127.0.0.1:3000`): 9/9 PASS (`4.0` s.d. `4.7`, `4.9`), 0 FAIL, 0 error console.
+- `2026-12-15`: `tests/e2e/test_user_portal.py` terhadap Production Vercel (`https://otovalue-vercel.vercel.app`): 9/9 PASS (`4.0` s.d. `4.7`, `4.9`), 0 FAIL, 0 error console.
+- `2026-12-15`: Smoke test `https://otovalue-vercel.vercel.app`: `GET /api/v1/health` (200, `xgb-v1`), `GET /api/v1/models/active` (200, `n_test=4311`), `GET /api/v1/stats/dataset` (200, `total=21553`, `price_histogram=12`), `GET /api/v1/brand-types/compatibility?brand=Geely&brand_type=Avanza` (200, `is_known=true, matches_brand=false`), `POST /api/v1/predictions` (`tipikal`: cold `2095 ms`, warm `568 ms`, `predicted_price=848648192`, `diff=0`, `shap=6`), serta `/api/v1/models`, `/api/v1/datasets`, `/api/v1/developer/overview`, `/docs` mengembalikan 404.
+- `2026-12-15`: `npm run build` PASS (entry tunggal `frontend/dist/index.html`, `184,12 kB` JS, `34,82 kB` CSS, tanpa `developer.html`).
 
 ---
 
@@ -121,6 +144,11 @@ npx vercel --prod
 ```
 
 Atur environment variables (`MIN_YEAR`, `MAX_YEAR`, `MAX_KM`, `RUNTIME_DATA_DIR`) pada Vercel Project Settings sebelum promote ke Production.
+
+Status deploy (`2026-12-15`):
+- Project: `aristo-baadis-projects/otovalue-vercel` (`MIN_YEAR`, `MAX_YEAR`, `MAX_KM`, `RUNTIME_DATA_DIR` terpasang di Preview dan Production).
+- Deployment aktif (`READY`, `target: production`, `dpl_4F3ogcAMgGpWp9pajfdqNRzcudd2`): `https://otovalue-vercel.vercel.app` (alias dari `https://otovalue-vercel-141jvolgg-aristo-baadis-projects.vercel.app`).
+- Catatan: deploy ulang `--prod` kedua terkena `TEAM_ACCESS_REQUIRED` karena email commit author Git berbeda dari email akun tim Vercel; deployment pertama tetap aktif sebagai Production.
 
 ---
 

@@ -7,17 +7,7 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      "/api": { target: "http://localhost:8000", changeOrigin: true },
-    },
-  },
-  build: {
-    // Dua entry terpisah: User Portal (index.html) dan
-    // Developer Portal (developer.html) di port berbeda.
-    rollupOptions: {
-      input: {
-        main: "index.html",
-        developer: "developer.html",
-      },
+      "/api": { target: process.env.VITE_DEV_API_TARGET || "http://localhost:3000", changeOrigin: true },
     },
   },
 });

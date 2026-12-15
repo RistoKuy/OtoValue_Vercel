@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 from urllib.parse import urlparse
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+REPO_ROOT = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = REPO_ROOT / "frontend"
 SRC_DIR = FRONTEND_DIR / "src"
 
@@ -26,8 +26,8 @@ UNKNOWN_TYPE = "Playwright Unknown Model"
 
 
 def test_4_1_vite_build():
-    # Jalankan production build Vite dan verifikasi entry publik dan developer terpisah.
-    print("--- [4.1] Vite Production Build & Dual-Entry Isolation ---")
+    # Jalankan production build Vite dan verifikasi entry tunggal User Portal.
+    print("--- [4.1] Vite Production Build & Single-Entry Verification ---")
     cmd = ["npm", "run", "build"]
     res = subprocess.run(cmd, cwd=FRONTEND_DIR, capture_output=True, text=True, shell=True)
     if res.stdout:
@@ -38,17 +38,11 @@ def test_4_1_vite_build():
 
     dist = FRONTEND_DIR / "dist"
     index_html = (dist / "index.html").read_text(encoding="utf-8")
-    developer_html = (dist / "developer.html").read_text(encoding="utf-8")
     index_assets = re.findall(r"assets/[^\"']+\.js", index_html)
-    developer_assets = re.findall(r"assets/[^\"']+\.js", developer_html)
 
     assert index_assets, "index.html tidak mereferensikan bundle JavaScript"
-    assert developer_assets, "developer.html tidak mereferensikan bundle JavaScript"
-    assert any("main" in asset for asset in index_assets), "Chunk entry main tidak ditemukan"
-    assert any("developer" in asset for asset in developer_assets), "Chunk entry developer tidak ditemukan"
-    assert not any("developer" in asset for asset in index_assets), "Bundle developer bocor ke entry publik"
-    assert "noindex" in developer_html.lower(), "developer.html harus memakai meta noindex"
-    print(" PASS: Entry index.html dan developer.html terisolasi, bundle developer tidak bocor")
+    assert not (dist / "developer.html").exists(), "developer.html tidak boleh ada pada build User Portal"
+    print(" PASS: Entry tunggal index.html terverifikasi tanpa developer.html")
 
 
 def test_4_2_emoji_audit():
@@ -99,32 +93,20 @@ def test_4_4_brand_type_precheck():
 
 
 def test_4_5_use_cases_matrix():
-    # Petakan UC1-UC7 ke route dan modul yang benar-benar dirender oleh kedua portal.
-    print("--- [4.5] Verifikasi Routing Use Case UC1 - UC7 ---")
+    # Petakan use case User Portal ke route dan modul yang dirender.
+    print("--- [4.5] Verifikasi Routing Use Case User Portal ---")
     app = (SRC_DIR / "App.jsx").read_text(encoding="utf-8")
     assert '#/prediksi' in app and '#/data' in app, "Route User Portal tidak lengkap"
     pages = (SRC_DIR / "components" / "PageContent.jsx").read_text(encoding="utf-8")
     for component in ("Home", "Prediction", "DataDashboard"):
         assert component in pages, f"PageContent tidak merender {component}"
-    shell = (SRC_DIR / "layouts" / "DeveloperShell.jsx").read_text(encoding="utf-8")
-    for key in ("datasets", "etl", "models", "playground", "api", "overview"):
-        assert f'section === "{key}"' in shell, f"Modul developer {key} tidak dirender"
-    nav = (SRC_DIR / "developer" / "devNav.js").read_text(encoding="utf-8")
-    for label in ("Overview", "Datasets", "ETL", "Models", "Playground", "API Explorer"):
-        assert f'label: "{label}"' in nav, f"Navigasi developer {label} tidak ada"
-    print(" PASS: UC1-UC7 memiliki route, halaman, dan modul yang terpasang")
+    print(" PASS: Use case User Portal memiliki route dan halaman yang terpasang")
 
 
-def _e2e_urls():
-    # Ambil URL User Portal dan Developer Portal dari environment; port developer dapat diturunkan.
+def _e2e_base_url():
     base = os.environ.get("E2E_BASE_URL", "").rstrip("/")
     assert base, "Set E2E_BASE_URL to the running User Portal URL"
-    developer = os.environ.get("E2E_DEV_BASE_URL", "").rstrip("/")
-    if not developer:
-        parsed = urlparse(base)
-        developer_port = os.environ.get("DEVELOPER_PORT", "8081")
-        developer = f"{parsed.scheme}://{parsed.hostname}:{developer_port}"
-    return base, developer
+    return base
 
 
 def _fill_vehicle(page, brand="Honda", brand_type="City 1.5 E Sedan", machine_type="Automatic",
@@ -306,7 +288,7 @@ def test_4_6_user_prediction_e2e():
     print("--- [4.6] Playwright User Portal: Form, Prediksi, SHAP, dan Error State ---")
     from playwright.sync_api import expect, sync_playwright
 
-    base, _ = _e2e_urls()
+    base = _e2e_base_url()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": 1280, "height": 900}, locale="id-ID")
@@ -409,7 +391,7 @@ def test_4_7_user_dashboard_e2e():
     print("--- [4.7] Playwright User Portal: Dashboard Data ---")
     from playwright.sync_api import expect, sync_playwright
 
-    base, _ = _e2e_urls()
+    base = _e2e_base_url()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": 1280, "height": 900}, locale="id-ID")
@@ -444,103 +426,12 @@ def test_4_7_user_dashboard_e2e():
     print(" PASS: 8 metrik, 5 visualisasi, histogram 12 bucket, dan interaksi desktop terverifikasi")
 
 
-def test_4_8_developer_portal_e2e():
-    # Uji enam modul Developer Portal, termasuk upload invalid, playground, dan Swagger UI.
-    print("--- [4.8] Playwright Developer Portal: Overview s.d. API Explorer ---")
-    from playwright.sync_api import expect, sync_playwright
-
-    _, developer = _e2e_urls()
-    with sync_playwright() as playwright:
-        browser = playwright.chromium.launch()
-        context = browser.new_context(viewport={"width": 1280, "height": 900}, locale="id-ID")
-        page = context.new_page()
-        errors = []
-        page.on("pageerror", lambda error: errors.append(str(error)))
-
-        page.goto(f"{developer}/#/developer", wait_until="domcontentloaded")
-        active_version = page.evaluate("""async () => (await fetch('/api/v1/models/active')).json().then(data => data.model_version)""")
-        assert re.fullmatch(r"xgb-v\d+", active_version), f"Versi model aktif tidak valid: {active_version}"
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Business / System Overview")
-        expect(page.get_by_role("region", name="Backend")).to_contain_text("Status: ok")
-        expect(page.get_by_role("region", name="Backend")).to_contain_text(active_version)
-        expect(page.get_by_role("region", name="Model aktif")).to_contain_text(active_version)
-        expect(page.get_by_role("region", name="ETL")).to_contain_text("Kesiapan: siap")
-        assert page.locator('nav[aria-label="Navigasi Developer Portal"] a').count() == 6
-
-        page.get_by_role("link", name="Models", exact=True).click()
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Model Management")
-        active_model = page.get_by_role("region", name=f"Model {active_version}")
-        expect(active_model).to_contain_text("ACTIVE")
-        expect(active_model).to_contain_text("MAE")
-        expect(active_model).to_contain_text("R2")
-
-        page.get_by_role("link", name="ETL", exact=True).click()
-        expect(page.get_by_role("heading", level=1)).to_contain_text("ETL Management")
-        page.wait_for_function(
-            "document.querySelector('table') || document.body.innerText.includes('Belum ada ETL job.')"
-        )
-        if page.locator("table").count():
-            assert page.locator("table th").all_inner_texts() == ["File", "Mode", "Status", "Total", "Valid", "Ditolak"]
-        else:
-            expect(page.get_by_text("Belum ada ETL job.")).to_be_visible()
-
-        page.get_by_role("link", name="Datasets", exact=True).click()
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Dataset Management")
-        page.get_by_role("button", name="Upload dan jalankan ETL").click()
-        expect(page.get_by_role("alert").filter(has_text="Pilih file CSV terlebih dahulu.")).to_be_visible()
-        page.get_by_role("radio", name=re.compile(r"^Replace")).click()
-        expect(page.get_by_role("alert").filter(has_text="mode Replace menghapus")).to_be_visible()
-        # Kembali ke mode Update agar database live tidak menyentuh jalur truncate.
-        page.get_by_role("radio", name=re.compile(r"^Update")).click()
-        with tempfile.TemporaryDirectory() as tmp:
-            invalid_csv = Path(tmp) / "e2e-invalid.csv"
-            invalid_csv.write_text(
-                "brand,brand_type,machine_type,location,year,KM_1,KM_2,price,listing__type\n"
-                "Honda,City,Automatic,Jakarta,2021,10,10,200000000,Baru\n",
-                encoding="utf-8",
-            )
-            page.get_by_label("File dataset (.csv)").set_input_files(str(invalid_csv))
-            with page.expect_response(
-                lambda r: r.request.method == "POST" and r.url.endswith("/datasets/upload"),
-                timeout=15000,
-            ) as info:
-                page.get_by_role("button", name="Upload dan jalankan ETL").click()
-            assert info.value.status == 400, "CSV tanpa listing Bekas/Used harus ditolak 400"
-            expect(page.get_by_role("alert").filter(has_text="tidak ada baris valid")).to_be_visible()
-        expect(page.get_by_role("region", name="Daftar dataset")).to_be_visible()
-
-        page.get_by_role("link", name="Playground", exact=True).click()
-        expect(page.get_by_role("heading", level=1)).to_contain_text("Prediction Playground")
-        _fill_vehicle(page)
-        response = _prediction_request(page, lambda: page.get_by_role("button", name="Hitung estimasi", exact=True).click())
-        assert response.status == 200
-        _assert_prediction_ui(page, response.json())
-
-        page.get_by_role("link", name="API Explorer", exact=True).click()
-        expect(page.get_by_role("heading", level=1)).to_contain_text("API Explorer")
-        assert page.locator("tbody tr").count() == 14, "API Explorer harus memuat 14 endpoint"
-        swagger_link = page.get_by_role("link", name="Buka Swagger UI")
-        assert swagger_link.get_attribute("href").endswith("/docs")
-        with page.expect_popup() as popup_info:
-            swagger_link.click()
-        swagger = popup_info.value
-        swagger.wait_for_load_state()
-        assert "/docs" in swagger.url
-        expect(swagger).to_have_title(re.compile("Swagger", re.IGNORECASE))
-        swagger.close()
-
-        _assert_no_errors(errors, "Developer Portal")
-        context.close()
-        browser.close()
-    print(" PASS: Overview, model, ETL, upload invalid, playground SHAP, dan Swagger terverifikasi")
-
-
 def test_4_9_responsive_keyboard_a11y_e2e():
     # Uji shell mobile/desktop, dialog chart, keyboard-only, target sentuh, dan WCAG AA.
     print("--- [4.9] Playwright Responsif, Keyboard, dan Aksesibilitas WCAG AA ---")
     from playwright.sync_api import expect, sync_playwright
 
-    base, developer = _e2e_urls()
+    base = _e2e_base_url()
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         context = browser.new_context(viewport={"width": 390, "height": 844}, locale="id-ID")
@@ -637,10 +528,6 @@ def test_4_9_responsive_keyboard_a11y_e2e():
         expect(page.get_by_role("heading", level=1)).to_be_visible()
         _assert_accessible(page, "Dashboard data")
 
-        page.goto(f"{developer}/#/developer", wait_until="domcontentloaded")
-        expect(page.get_by_role("heading", level=1)).to_be_visible()
-        _assert_accessible(page, "Developer overview", theme="dark")
-
         _assert_no_errors(errors, "Responsif dan a11y")
         desktop.close()
         browser.close()
@@ -652,9 +539,7 @@ def test_4_0_python_environment():
 
 
 if __name__ == "__main__":
-    from run_all import run_suite
-
-    report = run_suite("4", "Suite 4: Functional Testing", [
+    tests = [
         ("4.0 Python virtual environment", test_4_0_python_environment),
         ("4.1 Vite production build", test_4_1_vite_build),
         ("4.2 Frontend emoji audit", test_4_2_emoji_audit),
@@ -663,7 +548,15 @@ if __name__ == "__main__":
         ("4.5 Use-case matrix", test_4_5_use_cases_matrix),
         ("4.6 User prediction E2E", test_4_6_user_prediction_e2e),
         ("4.7 User dashboard E2E", test_4_7_user_dashboard_e2e),
-        ("4.8 Developer portal E2E", test_4_8_developer_portal_e2e),
         ("4.9 Responsive, keyboard, and accessibility E2E", test_4_9_responsive_keyboard_a11y_e2e),
-    ])
-    raise SystemExit(0 if report["status"] == "PASS" else 1)
+    ]
+    failed = 0
+    for label, fn in tests:
+        try:
+            fn()
+            print(f"[PASS] {label}")
+        except Exception as exc:
+            failed += 1
+            print(f"[FAIL] {label}: {exc}", file=sys.stderr)
+    print(f"Summary: {len(tests) - failed}/{len(tests)} PASS, {failed} FAIL")
+    raise SystemExit(0 if failed == 0 else 1)

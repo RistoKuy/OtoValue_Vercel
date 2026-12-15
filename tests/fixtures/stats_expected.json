@@ -1,0 +1,1245 @@
+{
+  "cases": [
+    {
+      "filters": {},
+      "expected": {
+        "seeded": true,
+        "filters": {},
+        "total": 21553,
+        "price_min": 11800000,
+        "price_avg": 313515102.40282094,
+        "price_max": 995000000,
+        "year_min": 1975,
+        "year_avg": 2018.3643576300283,
+        "year_max": 2025,
+        "km_avg": 51935.93309516077,
+        "brands": 47,
+        "locations": 21,
+        "top_brands": [
+          {
+            "brand": "Toyota",
+            "count": 5974,
+            "avg_price": 309245914.41730833
+          },
+          {
+            "brand": "Honda",
+            "count": 3515,
+            "avg_price": 228017992.0509246
+          },
+          {
+            "brand": "Mercedes-Benz",
+            "count": 1981,
+            "avg_price": 538791367.0
+          },
+          {
+            "brand": "Daihatsu",
+            "count": 1559,
+            "avg_price": 133702880.11930725
+          },
+          {
+            "brand": "BMW",
+            "count": 1235,
+            "avg_price": 518391415.3838057
+          },
+          {
+            "brand": "Mitsubishi",
+            "count": 1197,
+            "avg_price": 281358936.51378447
+          },
+          {
+            "brand": "Suzuki",
+            "count": 1190,
+            "avg_price": 176983945.33361346
+          },
+          {
+            "brand": "Hyundai",
+            "count": 941,
+            "avg_price": 370132943.805526
+          },
+          {
+            "brand": "Mazda",
+            "count": 848,
+            "avg_price": 317769337.2783019
+          },
+          {
+            "brand": "Nissan",
+            "count": 802,
+            "avg_price": 175526300.5586035
+          }
+        ],
+        "by_location": [
+          {
+            "location": "Aceh",
+            "count": 2
+          },
+          {
+            "location": "Bali",
+            "count": 19
+          },
+          {
+            "location": "Bangka Belitung",
+            "count": 1
+          },
+          {
+            "location": "Banten",
+            "count": 3575
+          },
+          {
+            "location": "DKI Jakarta",
+            "count": 12424
+          },
+          {
+            "location": "Jambi",
+            "count": 1
+          },
+          {
+            "location": "Jawa Barat",
+            "count": 3107
+          },
+          {
+            "location": "Jawa Tengah",
+            "count": 502
+          },
+          {
+            "location": "Jawa Timur",
+            "count": 1480
+          },
+          {
+            "location": "Kalimantan Barat",
+            "count": 93
+          },
+          {
+            "location": "Kalimantan Selatan",
+            "count": 1
+          },
+          {
+            "location": "Kalimantan Timur",
+            "count": 4
+          },
+          {
+            "location": "Kepulauan Riau",
+            "count": 1
+          },
+          {
+            "location": "Lampung",
+            "count": 1
+          },
+          {
+            "location": "Riau",
+            "count": 3
+          },
+          {
+            "location": "Sulawesi Selatan",
+            "count": 5
+          },
+          {
+            "location": "Sulawesi Utara",
+            "count": 1
+          },
+          {
+            "location": "Sumatera Barat",
+            "count": 1
+          },
+          {
+            "location": "Sumatera Selatan",
+            "count": 38
+          },
+          {
+            "location": "Sumatera Utara",
+            "count": 9
+          },
+          {
+            "location": "Yogyakarta",
+            "count": 285
+          }
+        ],
+        "by_year": [
+          {
+            "year": 1975,
+            "count": 1
+          },
+          {
+            "year": 1980,
+            "count": 1
+          },
+          {
+            "year": 1983,
+            "count": 2
+          },
+          {
+            "year": 1986,
+            "count": 3
+          },
+          {
+            "year": 1987,
+            "count": 2
+          },
+          {
+            "year": 1989,
+            "count": 2
+          },
+          {
+            "year": 1990,
+            "count": 8
+          },
+          {
+            "year": 1991,
+            "count": 4
+          },
+          {
+            "year": 1992,
+            "count": 1
+          },
+          {
+            "year": 1993,
+            "count": 2
+          },
+          {
+            "year": 1994,
+            "count": 8
+          },
+          {
+            "year": 1995,
+            "count": 10
+          },
+          {
+            "year": 1996,
+            "count": 4
+          },
+          {
+            "year": 1997,
+            "count": 11
+          },
+          {
+            "year": 1998,
+            "count": 4
+          },
+          {
+            "year": 1999,
+            "count": 2
+          },
+          {
+            "year": 2000,
+            "count": 14
+          },
+          {
+            "year": 2001,
+            "count": 12
+          },
+          {
+            "year": 2002,
+            "count": 17
+          },
+          {
+            "year": 2003,
+            "count": 21
+          },
+          {
+            "year": 2004,
+            "count": 33
+          },
+          {
+            "year": 2005,
+            "count": 48
+          },
+          {
+            "year": 2006,
+            "count": 37
+          },
+          {
+            "year": 2007,
+            "count": 60
+          },
+          {
+            "year": 2008,
+            "count": 108
+          },
+          {
+            "year": 2009,
+            "count": 121
+          },
+          {
+            "year": 2010,
+            "count": 270
+          },
+          {
+            "year": 2011,
+            "count": 358
+          },
+          {
+            "year": 2012,
+            "count": 649
+          },
+          {
+            "year": 2013,
+            "count": 865
+          },
+          {
+            "year": 2014,
+            "count": 922
+          },
+          {
+            "year": 2015,
+            "count": 1139
+          },
+          {
+            "year": 2016,
+            "count": 1216
+          },
+          {
+            "year": 2017,
+            "count": 1545
+          },
+          {
+            "year": 2018,
+            "count": 1998
+          },
+          {
+            "year": 2019,
+            "count": 2360
+          },
+          {
+            "year": 2020,
+            "count": 1583
+          },
+          {
+            "year": 2021,
+            "count": 2420
+          },
+          {
+            "year": 2022,
+            "count": 3033
+          },
+          {
+            "year": 2023,
+            "count": 2020
+          },
+          {
+            "year": 2024,
+            "count": 635
+          },
+          {
+            "year": 2025,
+            "count": 4
+          }
+        ],
+        "by_machine": [
+          {
+            "machine_type": "Automatic",
+            "count": 18868
+          },
+          {
+            "machine_type": "Manual",
+            "count": 2685
+          }
+        ],
+        "price_histogram": [
+          {
+            "min": 11800000.0,
+            "max": 93733333.33333333,
+            "count": 564
+          },
+          {
+            "min": 93733333.33333333,
+            "max": 175666666.66666666,
+            "count": 6042
+          },
+          {
+            "min": 175666666.66666666,
+            "max": 257600000.0,
+            "count": 5337
+          },
+          {
+            "min": 257600000.0,
+            "max": 339533333.3333333,
+            "count": 2618
+          },
+          {
+            "min": 339533333.3333333,
+            "max": 421466666.6666666,
+            "count": 1805
+          },
+          {
+            "min": 421466666.6666666,
+            "max": 503400000.0,
+            "count": 1461
+          },
+          {
+            "min": 503400000.0,
+            "max": 585333333.3333333,
+            "count": 994
+          },
+          {
+            "min": 585333333.3333333,
+            "max": 667266666.6666666,
+            "count": 803
+          },
+          {
+            "min": 667266666.6666666,
+            "max": 749200000.0,
+            "count": 604
+          },
+          {
+            "min": 749200000.0,
+            "max": 831133333.3333333,
+            "count": 502
+          },
+          {
+            "min": 831133333.3333333,
+            "max": 913066666.6666666,
+            "count": 453
+          },
+          {
+            "min": 913066666.6666666,
+            "max": 995000000.0,
+            "count": 370
+          }
+        ]
+      }
+    },
+    {
+      "filters": {
+        "brand": "Toyota"
+      },
+      "expected": {
+        "seeded": true,
+        "filters": {
+          "brand": "Toyota"
+        },
+        "total": 5974,
+        "price_min": 25000000,
+        "price_avg": 309245914.41730833,
+        "price_max": 995000000,
+        "year_min": 1983,
+        "year_avg": 2018.683963843321,
+        "year_max": 2024,
+        "km_avg": 58503.527117509206,
+        "brands": 1,
+        "locations": 15,
+        "top_brands": [
+          {
+            "brand": "Toyota",
+            "count": 5974,
+            "avg_price": 309245914.41730833
+          }
+        ],
+        "by_location": [
+          {
+            "location": "Bali",
+            "count": 4
+          },
+          {
+            "location": "Banten",
+            "count": 870
+          },
+          {
+            "location": "DKI Jakarta",
+            "count": 3400
+          },
+          {
+            "location": "Jambi",
+            "count": 1
+          },
+          {
+            "location": "Jawa Barat",
+            "count": 917
+          },
+          {
+            "location": "Jawa Tengah",
+            "count": 152
+          },
+          {
+            "location": "Jawa Timur",
+            "count": 506
+          },
+          {
+            "location": "Kalimantan Barat",
+            "count": 22
+          },
+          {
+            "location": "Kalimantan Timur",
+            "count": 2
+          },
+          {
+            "location": "Lampung",
+            "count": 1
+          },
+          {
+            "location": "Riau",
+            "count": 1
+          },
+          {
+            "location": "Sulawesi Selatan",
+            "count": 2
+          },
+          {
+            "location": "Sumatera Selatan",
+            "count": 17
+          },
+          {
+            "location": "Sumatera Utara",
+            "count": 3
+          },
+          {
+            "location": "Yogyakarta",
+            "count": 76
+          }
+        ],
+        "by_year": [
+          {
+            "year": 1983,
+            "count": 1
+          },
+          {
+            "year": 1990,
+            "count": 1
+          },
+          {
+            "year": 1991,
+            "count": 1
+          },
+          {
+            "year": 1994,
+            "count": 1
+          },
+          {
+            "year": 1995,
+            "count": 1
+          },
+          {
+            "year": 1999,
+            "count": 1
+          },
+          {
+            "year": 2000,
+            "count": 4
+          },
+          {
+            "year": 2001,
+            "count": 3
+          },
+          {
+            "year": 2002,
+            "count": 6
+          },
+          {
+            "year": 2003,
+            "count": 5
+          },
+          {
+            "year": 2004,
+            "count": 9
+          },
+          {
+            "year": 2005,
+            "count": 15
+          },
+          {
+            "year": 2006,
+            "count": 11
+          },
+          {
+            "year": 2007,
+            "count": 20
+          },
+          {
+            "year": 2008,
+            "count": 30
+          },
+          {
+            "year": 2009,
+            "count": 32
+          },
+          {
+            "year": 2010,
+            "count": 67
+          },
+          {
+            "year": 2011,
+            "count": 69
+          },
+          {
+            "year": 2012,
+            "count": 183
+          },
+          {
+            "year": 2013,
+            "count": 215
+          },
+          {
+            "year": 2014,
+            "count": 219
+          },
+          {
+            "year": 2015,
+            "count": 267
+          },
+          {
+            "year": 2016,
+            "count": 309
+          },
+          {
+            "year": 2017,
+            "count": 394
+          },
+          {
+            "year": 2018,
+            "count": 472
+          },
+          {
+            "year": 2019,
+            "count": 679
+          },
+          {
+            "year": 2020,
+            "count": 485
+          },
+          {
+            "year": 2021,
+            "count": 836
+          },
+          {
+            "year": 2022,
+            "count": 874
+          },
+          {
+            "year": 2023,
+            "count": 559
+          },
+          {
+            "year": 2024,
+            "count": 205
+          }
+        ],
+        "by_machine": [
+          {
+            "machine_type": "Automatic",
+            "count": 5162
+          },
+          {
+            "machine_type": "Manual",
+            "count": 812
+          }
+        ],
+        "price_histogram": [
+          {
+            "min": 25000000.0,
+            "max": 105833333.33333333,
+            "count": 231
+          },
+          {
+            "min": 105833333.33333333,
+            "max": 186666666.66666666,
+            "count": 1759
+          },
+          {
+            "min": 186666666.66666666,
+            "max": 267500000.0,
+            "count": 1474
+          },
+          {
+            "min": 267500000.0,
+            "max": 348333333.3333333,
+            "count": 761
+          },
+          {
+            "min": 348333333.3333333,
+            "max": 429166666.6666666,
+            "count": 494
+          },
+          {
+            "min": 429166666.6666666,
+            "max": 510000000.0,
+            "count": 360
+          },
+          {
+            "min": 510000000.0,
+            "max": 590833333.3333333,
+            "count": 236
+          },
+          {
+            "min": 590833333.3333333,
+            "max": 671666666.6666666,
+            "count": 139
+          },
+          {
+            "min": 671666666.6666666,
+            "max": 752500000.0,
+            "count": 156
+          },
+          {
+            "min": 752500000.0,
+            "max": 833333333.3333333,
+            "count": 109
+          },
+          {
+            "min": 833333333.3333333,
+            "max": 914166666.6666666,
+            "count": 102
+          },
+          {
+            "min": 914166666.6666666,
+            "max": 995000000.0,
+            "count": 153
+          }
+        ]
+      }
+    },
+    {
+      "filters": {
+        "machine_type": "Manual",
+        "year_min": 2015,
+        "year_max": 2020
+      },
+      "expected": {
+        "seeded": true,
+        "filters": {
+          "machine_type": "Manual",
+          "year_min": 2015,
+          "year_max": 2020
+        },
+        "total": 1252,
+        "price_min": 60000000,
+        "price_avg": 144430265.13099042,
+        "price_max": 990000000,
+        "year_min": 2015,
+        "year_avg": 2017.717252396166,
+        "year_max": 2020,
+        "km_avg": 65601.38498402556,
+        "brands": 17,
+        "locations": 9,
+        "top_brands": [
+          {
+            "brand": "Daihatsu",
+            "count": 409,
+            "avg_price": 115117354.52322738
+          },
+          {
+            "brand": "Toyota",
+            "count": 392,
+            "avg_price": 154249734.74489796
+          },
+          {
+            "brand": "Honda",
+            "count": 165,
+            "avg_price": 172059387.93333334
+          },
+          {
+            "brand": "Suzuki",
+            "count": 140,
+            "avg_price": 122829999.39285715
+          },
+          {
+            "brand": "Nissan",
+            "count": 44,
+            "avg_price": 142829522.72727272
+          },
+          {
+            "brand": "Mitsubishi",
+            "count": 38,
+            "avg_price": 188644736.84210527
+          },
+          {
+            "brand": "Datsun",
+            "count": 29,
+            "avg_price": 77651724.13793103
+          },
+          {
+            "brand": "Wuling",
+            "count": 12,
+            "avg_price": 104908333.33333333
+          },
+          {
+            "brand": "Mercedes-Benz",
+            "count": 8,
+            "avg_price": 913125000.0
+          },
+          {
+            "brand": "Isuzu",
+            "count": 7,
+            "avg_price": 294714285.71428573
+          }
+        ],
+        "by_location": [
+          {
+            "location": "Banten",
+            "count": 140
+          },
+          {
+            "location": "DKI Jakarta",
+            "count": 418
+          },
+          {
+            "location": "Jawa Barat",
+            "count": 377
+          },
+          {
+            "location": "Jawa Tengah",
+            "count": 52
+          },
+          {
+            "location": "Jawa Timur",
+            "count": 205
+          },
+          {
+            "location": "Kalimantan Barat",
+            "count": 19
+          },
+          {
+            "location": "Sumatera Selatan",
+            "count": 3
+          },
+          {
+            "location": "Sumatera Utara",
+            "count": 1
+          },
+          {
+            "location": "Yogyakarta",
+            "count": 37
+          }
+        ],
+        "by_year": [
+          {
+            "year": 2015,
+            "count": 130
+          },
+          {
+            "year": 2016,
+            "count": 207
+          },
+          {
+            "year": 2017,
+            "count": 193
+          },
+          {
+            "year": 2018,
+            "count": 240
+          },
+          {
+            "year": 2019,
+            "count": 321
+          },
+          {
+            "year": 2020,
+            "count": 161
+          }
+        ],
+        "by_machine": [
+          {
+            "machine_type": "Manual",
+            "count": 1252
+          }
+        ],
+        "price_histogram": [
+          {
+            "min": 60000000.0,
+            "max": 137500000.0,
+            "count": 814
+          },
+          {
+            "min": 137500000.0,
+            "max": 215000000.0,
+            "count": 335
+          },
+          {
+            "min": 215000000.0,
+            "max": 292500000.0,
+            "count": 66
+          },
+          {
+            "min": 292500000.0,
+            "max": 370000000.0,
+            "count": 13
+          },
+          {
+            "min": 370000000.0,
+            "max": 447500000.0,
+            "count": 4
+          },
+          {
+            "min": 447500000.0,
+            "max": 525000000.0,
+            "count": 2
+          },
+          {
+            "min": 525000000.0,
+            "max": 602500000.0,
+            "count": 1
+          },
+          {
+            "min": 602500000.0,
+            "max": 680000000.0,
+            "count": 1
+          },
+          {
+            "min": 680000000.0,
+            "max": 757500000.0,
+            "count": 0
+          },
+          {
+            "min": 757500000.0,
+            "max": 835000000.0,
+            "count": 3
+          },
+          {
+            "min": 835000000.0,
+            "max": 912500000.0,
+            "count": 4
+          },
+          {
+            "min": 912500000.0,
+            "max": 990000000.0,
+            "count": 9
+          }
+        ]
+      }
+    },
+    {
+      "filters": {
+        "location": "DKI Jakarta"
+      },
+      "expected": {
+        "seeded": true,
+        "filters": {
+          "location": "DKI Jakarta"
+        },
+        "total": 12424,
+        "price_min": 38000000,
+        "price_avg": 333928044.0819382,
+        "price_max": 995000000,
+        "year_min": 1986,
+        "year_avg": 2018.6159047005794,
+        "year_max": 2024,
+        "km_avg": 49092.39962974887,
+        "brands": 46,
+        "locations": 1,
+        "top_brands": [
+          {
+            "brand": "Toyota",
+            "count": 3400,
+            "avg_price": 330977607.5097059
+          },
+          {
+            "brand": "Honda",
+            "count": 1962,
+            "avg_price": 237043832.8277268
+          },
+          {
+            "brand": "Mercedes-Benz",
+            "count": 1263,
+            "avg_price": 548141883.6175772
+          },
+          {
+            "brand": "BMW",
+            "count": 762,
+            "avg_price": 518398293.96194226
+          },
+          {
+            "brand": "Mitsubishi",
+            "count": 710,
+            "avg_price": 281580492.9577465
+          },
+          {
+            "brand": "Hyundai",
+            "count": 664,
+            "avg_price": 369912349.54668677
+          },
+          {
+            "brand": "Daihatsu",
+            "count": 608,
+            "avg_price": 140838898.02631578
+          },
+          {
+            "brand": "Suzuki",
+            "count": 555,
+            "avg_price": 195896396.3963964
+          },
+          {
+            "brand": "Mazda",
+            "count": 530,
+            "avg_price": 319179999.9981132
+          },
+          {
+            "brand": "Nissan",
+            "count": 461,
+            "avg_price": 190433622.5791757
+          }
+        ],
+        "by_location": [
+          {
+            "location": "DKI Jakarta",
+            "count": 12424
+          }
+        ],
+        "by_year": [
+          {
+            "year": 1986,
+            "count": 2
+          },
+          {
+            "year": 1987,
+            "count": 1
+          },
+          {
+            "year": 1989,
+            "count": 2
+          },
+          {
+            "year": 1990,
+            "count": 4
+          },
+          {
+            "year": 1991,
+            "count": 2
+          },
+          {
+            "year": 1993,
+            "count": 1
+          },
+          {
+            "year": 1994,
+            "count": 4
+          },
+          {
+            "year": 1995,
+            "count": 3
+          },
+          {
+            "year": 1996,
+            "count": 2
+          },
+          {
+            "year": 1997,
+            "count": 5
+          },
+          {
+            "year": 2000,
+            "count": 4
+          },
+          {
+            "year": 2001,
+            "count": 7
+          },
+          {
+            "year": 2002,
+            "count": 10
+          },
+          {
+            "year": 2003,
+            "count": 7
+          },
+          {
+            "year": 2004,
+            "count": 14
+          },
+          {
+            "year": 2005,
+            "count": 19
+          },
+          {
+            "year": 2006,
+            "count": 20
+          },
+          {
+            "year": 2007,
+            "count": 27
+          },
+          {
+            "year": 2008,
+            "count": 50
+          },
+          {
+            "year": 2009,
+            "count": 62
+          },
+          {
+            "year": 2010,
+            "count": 143
+          },
+          {
+            "year": 2011,
+            "count": 200
+          },
+          {
+            "year": 2012,
+            "count": 350
+          },
+          {
+            "year": 2013,
+            "count": 472
+          },
+          {
+            "year": 2014,
+            "count": 453
+          },
+          {
+            "year": 2015,
+            "count": 638
+          },
+          {
+            "year": 2016,
+            "count": 651
+          },
+          {
+            "year": 2017,
+            "count": 861
+          },
+          {
+            "year": 2018,
+            "count": 1141
+          },
+          {
+            "year": 2019,
+            "count": 1391
+          },
+          {
+            "year": 2020,
+            "count": 917
+          },
+          {
+            "year": 2021,
+            "count": 1395
+          },
+          {
+            "year": 2022,
+            "count": 1927
+          },
+          {
+            "year": 2023,
+            "count": 1255
+          },
+          {
+            "year": 2024,
+            "count": 384
+          }
+        ],
+        "by_machine": [
+          {
+            "machine_type": "Automatic",
+            "count": 11579
+          },
+          {
+            "machine_type": "Manual",
+            "count": 845
+          }
+        ],
+        "price_histogram": [
+          {
+            "min": 38000000.0,
+            "max": 117750000.0,
+            "count": 753
+          },
+          {
+            "min": 117750000.0,
+            "max": 197500000.0,
+            "count": 3247
+          },
+          {
+            "min": 197500000.0,
+            "max": 277250000.0,
+            "count": 2714
+          },
+          {
+            "min": 277250000.0,
+            "max": 357000000.0,
+            "count": 1611
+          },
+          {
+            "min": 357000000.0,
+            "max": 436750000.0,
+            "count": 973
+          },
+          {
+            "min": 436750000.0,
+            "max": 516500000.0,
+            "count": 820
+          },
+          {
+            "min": 516500000.0,
+            "max": 596250000.0,
+            "count": 619
+          },
+          {
+            "min": 596250000.0,
+            "max": 676000000.0,
+            "count": 507
+          },
+          {
+            "min": 676000000.0,
+            "max": 755750000.0,
+            "count": 324
+          },
+          {
+            "min": 755750000.0,
+            "max": 835500000.0,
+            "count": 300
+          },
+          {
+            "min": 835500000.0,
+            "max": 915250000.0,
+            "count": 298
+          },
+          {
+            "min": 915250000.0,
+            "max": 995000000.0,
+            "count": 258
+          }
+        ]
+      }
+    },
+    {
+      "filters": {
+        "brand": "Tidak Ada"
+      },
+      "expected": {
+        "seeded": true,
+        "filters": {
+          "brand": "Tidak Ada"
+        },
+        "total": 0,
+        "price_min": null,
+        "price_avg": null,
+        "price_max": null,
+        "year_min": null,
+        "year_avg": null,
+        "year_max": null,
+        "km_avg": null,
+        "brands": 0,
+        "locations": 0,
+        "top_brands": [],
+        "by_location": [],
+        "by_year": [],
+        "by_machine": [],
+        "price_histogram": []
+      }
+    },
+    {
+      "filters": {
+        "year_min": 2020,
+        "year_max": 2010
+      },
+      "expected": {
+        "seeded": true,
+        "filters": {
+          "year_min": 2020,
+          "year_max": 2010
+        },
+        "total": 0,
+        "price_min": null,
+        "price_avg": null,
+        "price_max": null,
+        "year_min": null,
+        "year_avg": null,
+        "year_max": null,
+        "km_avg": null,
+        "brands": 0,
+        "locations": 0,
+        "top_brands": [],
+        "by_location": [],
+        "by_year": [],
+        "by_machine": [],
+        "price_histogram": []
+      }
+    }
+  ]
+}

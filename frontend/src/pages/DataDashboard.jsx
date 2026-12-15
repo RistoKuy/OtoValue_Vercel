@@ -173,8 +173,8 @@ export function DataDashboard() {
   if (!stats.seeded) return (
     <div className="mx-auto max-w-[42rem]"><h1 className="mb-2 text-[clamp(1.6rem,6vw,1.75rem)] font-bold leading-tight">Data mobil bekas</h1>
       <div role="alert" className="rounded-[10px] border-[1.5px] border-solid border-rust p-6 text-muted">
-        <p className="mb-1 font-bold text-ink">Database listings masih kosong</p>
-        <p>Tabel listings belum di-seed, jadi belum ada yang bisa ditampilkan. Jalankan <code>python ml/scripts/seed_db.py</code> dengan DATABASE_URL yang benar, lalu muat ulang halaman ini.</p>
+        <p className="mb-1 font-bold text-ink">Data listings belum tersedia</p>
+        <p>File runtime listings.json kosong. Jalankan <code>python tools/export_runtime.py</code> lalu deploy ulang.</p>
       </div>
       <div className="mt-4"><EmptyState /></div>
     </div>

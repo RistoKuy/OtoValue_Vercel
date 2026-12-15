@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "brand": "Toyota",
+      "brand_type": "Avanza",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "Geely",
+      "brand_type": "Avanza",
+      "expected": {
+        "is_known": true,
+        "matches_brand": false
+      }
+    },
+    {
+      "brand": "Datsun",
+      "brand_type": "Honda City",
+      "expected": {
+        "is_known": true,
+        "matches_brand": false
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "City",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "City 1.5 E Sedan",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "Honda City 1.5 E Sedan",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "toyota",
+      "brand_type": "AVANZA",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "city-1.5",
+      "expected": {
+        "is_known": true,
+        "matches_brand": true
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "Playwright Unknown Model",
+      "expected": {
+        "is_known": false,
+        "matches_brand": false
+      }
+    },
+    {
+      "brand": "Honda",
+      "brand_type": "Honda",
+      "expected": {
+        "is_known": false,
+        "matches_brand": false
+      }
+    }
+  ]
+}
