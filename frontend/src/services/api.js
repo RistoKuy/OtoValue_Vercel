@@ -2,8 +2,9 @@
  * Klien HTTP terpusat untuk komunikasi dengan backend FastAPI.
  * Seluruh URL dasar dan batas waktu diambil dari environment variable Vite.
  */
-const BASE = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/$/, "");
-const TIMEOUT = Number(import.meta.env.VITE_API_TIMEOUT_MS || 20000);
+const BASE = (import.meta.env?.VITE_API_URL || "/api/v1").replace(/\/$/, "");
+const TIMEOUT = Number(import.meta.env?.VITE_API_TIMEOUT_MS || 20000);
+const getCache = new Map();
 
 /**
  * Helper fetch generik dengan timeout, dukungan AbortSignal eksternal,
@@ -37,19 +38,53 @@ async function request(path, { method = "GET", body, signal } = {}) {
   }
 }
 
+function cachedGet(path, opts) {
+  let pending = getCache.get(path);
+  if (!pending) {
+    if (getCache.size >= 50) getCache.clear();
+    pending = request(path).catch((err) => {
+      getCache.delete(path);
+      throw err;
+    });
+    getCache.set(path, pending);
+  }
+  const signal = opts?.signal;
+  if (!signal) return pending;
+  if (signal.aborted) return Promise.reject(new Error("Permintaan dibatalkan."));
+  return new Promise((resolve, reject) => {
+    const onAbort = () => reject(new Error("Permintaan dibatalkan."));
+    signal.addEventListener("abort", onAbort, { once: true });
+    pending.then(
+      (val) => {
+        signal.removeEventListener("abort", onAbort);
+        resolve(val);
+      },
+      (err) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(err);
+      }
+    );
+  });
+}
+
 /** Cek kesehatan layanan backend dan versi model aktif. */
 export const getHealth = (opts) => request("/health", opts);
 /** Ambil metadata model XGBoost yang sedang aktif. */
-export const getActiveModel = (opts) => request("/models/active", opts);
+export const getActiveModel = (opts) => cachedGet("/models/active", opts);
 /** Ambil ringkasan statistik dataset dengan filter opsional (merek, tahun, lokasi). */
 export const getDatasetStats = (params = {}, opts) => {
   const qs = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v !== "" && v != null)
+    Object.entries(params)
+      .filter(([, v]) => v !== "" && v != null)
+      .sort(([a], [b]) => a.localeCompare(b))
   ).toString();
-  return request(`/stats/dataset${qs ? `?${qs}` : ""}`, opts);
+  return cachedGet(`/stats/dataset${qs ? `?${qs}` : ""}`, opts);
 };
 /** Periksa kompatibilitas pasangan merek dan tipe kendaraan sebelum inferensi. */
 export const checkBrandTypeCompatibility = (brand, brandType, opts) =>
-  request(`/brand-types/compatibility?${new URLSearchParams({ brand, brand_type: brandType })}`, opts);
+  cachedGet(
+    `/brand-types/compatibility?${new URLSearchParams({ brand: brand.trim(), brand_type: brandType.trim() })}`,
+    opts
+  );
 /** Kirim data kendaraan untuk mendapatkan estimasi harga dan kontribusi SHAP. */
 export const createPrediction = (payload, opts) => request("/predictions", { ...opts, method: "POST", body: payload });

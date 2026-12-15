@@ -13,7 +13,7 @@
 - **No Emojis in Frontend Rule**: Never use emoji characters in UI components, buttons, badges, or headers. Use clean inline SVG icons, typography badges, or simple text labels instead.
 - **Strict User Permission for Git Commit Rule**: NEVER execute `git commit` or commit code changes without explicit user request or prior user approval.
 - **Comprehensive Commit Description Rule**: Every git commit message MUST include a clear, descriptive subject line followed by a comprehensive, detailed multi-line commit body explaining all specific code updates, files modified, and underlying architectural rationale.
-- **Single Author Commit Rule**: NEVER add `Co-authored-by` trailers, co-author attribution, generated-by credits, or any assistant or agent signature to commit messages. The only author and committer allowed is the repository owner, Aristo Baadi <153489661+RistoKuy@users.noreply.github.com>. Commits created by an agent must carry the main author only.
+- **Single Author Commit Rule**: DILARANG menambahkan AI Agents sebagai co-author. NEVER add AI Agents as co-author, `Co-authored-by` trailers, co-author attribution, generated-by credits, or any assistant or agent signature to commit messages. The only author and committer allowed is the repository owner, Aristo Baadi <153489661+RistoKuy@users.noreply.github.com>. Commits created by an agent must carry the main author only.
 - **Continuous Documentation Synchronization Rule**: ALWAYS update and synchronize [README.md](README.md) (Fase 1 sampai Fase 7) and [AGENTS.md](AGENTS.md) whenever code, architecture, endpoints, runtime data, or configurations change. [README.md](README.md) MUST always match the actual program. Never leave documentation stale or lagging behind implementation.
 - **Parent Repository Protection Rule**: JANGAN mengubah apa pun di `C:\Projects\XAI_Car_CP`, termasuk `capstone.md`, `AGENTS.md`, artifact `xgb-v1`, dan kode backend. Repositori induk hanya dibaca untuk referensi kontrak. Laporan capstone (`capstone.md`, Bab III sampai Bab V) tetap beku dan tidak disalin atau diubah dari proyek ini.
 - **Testing Result Publication Rule**: Hasil pengujian terbaru WAJIB dicatat di bagian `Fase 5: Integrasi dan Pengujian` pada [README.md](README.md) dan ringkasan `Methodology & Testing Requirements` di [AGENTS.md](AGENTS.md). Catat tanggal eksekusi, perintah, lingkungan, status per suite, dan metrik kunci.
@@ -83,7 +83,7 @@ Vercel Edge Network (HTTPS, satu domain)
         +-- static: frontend/dist/index.html + assets
         +-- Vercel Functions (Node.js 22, api/v1/*.js)
                 |
-                +-- lib/model.js     -> data/runtime/model.json + categories.json
+                +-- lib/model.js     -> data/runtime/model.json.gz + categories.json
                 +-- lib/treeshap.js  -> Tree SHAP per tree
                 +-- lib/stats.js     -> data/runtime/listings.json
                 +-- lib/compat.js    -> data/runtime/brand_types.json
@@ -93,8 +93,8 @@ Vercel Edge Network (HTTPS, satu domain)
 ### Single source of truth untuk model
 Seluruh data runtime diturunkan dari artifact beku induk:
 ```text
-Offline:  source/artifacts/xgb-v1 + source/dataset.csv -> tools/export_runtime.py -> data/runtime/*.json
-Runtime:  request -> lib/validate.js -> encode kategori (categories.json) -> traversal 300 tree (model.json) -> Tree SHAP -> response
+Offline:  source/artifacts/xgb-v1 + source/dataset.csv -> tools/export_runtime.py -> data/runtime/*.json + model.json.gz
+Runtime:  request -> lib/validate.js -> encode kategori (categories.json) -> traversal 300 tree (model.json.gz) -> Tree SHAP -> response
 ```
 Urutan kategori di `categories.json` WAJIB sama dengan `preprocessing.joblib` (`CategoricalPreprocessor.categories_`) karena indeks list adalah kode kategori XGBoost. Kategori asing dipetakan ke missing (`NaN`) dan mengikuti `default_left`.
 
@@ -138,7 +138,8 @@ Penyimpangan dari stack induk (tanpa FastAPI, PostgreSQL, Docker, Nginx) disetuj
 - **Kilometer**: Model memakai `km_1`. Bila `km_1` kosong, API memakai `km_2` (`effective_km_1`). Minimal satu wajib diisi.
 - **Validation bounds**: `MIN_YEAR <= year <= MAX_YEAR`, `0 <= km_1/km_2 <= MAX_KM`, harga output `max(0, round(price))`. Default `.env.example`: `MIN_YEAR=1930`, `MAX_YEAR=2026`, `MAX_KM=1000000`.
 - **Panjang string**: `brand` 1..64, `brand_type` 1..128, `machine_type` 1..32, `location` 1..64 karakter. Request dengan field di luar tujuh field kontrak ditolak 422.
-- **Model loading**: `model.json` dan `categories.json` dimuat sekali per instance function (cache module scope), tidak per request.
+- **Model loading**: `model.json.gz` (pruned, `NaN` -> `null`, 729.971 byte) dan `categories.json` dimuat sekali per instance function (cache module scope), tanpa menahan JSON mentah di `lib/data.js`, disertai fail-fast schema validator di `tools/export_runtime.py` dan `lib/model.js`. `model.json` tetap disimpan lokal untuk audit SHA-256.
+- **Caching HTTP & CDN**: `API_CDN_CACHE_TTL` (default `86400` di `.env.example` dan `lib/config.js`) mengontrol `Vercel-CDN-Cache-Control` pada 3 endpoint GET statis (`Cache-Control: public, max-age=0, must-revalidate`), sedangkan `/health`, `POST /predictions`, dan error memakai `no-store`. `/assets/(.*)` di `vercel.json` memakai `immutable`.
 - **Float32 parity**: Perbandingan split dan akumulasi prediksi memakai `Math.fround` agar setara dengan float32 XGBoost.
 - **Split categorical XGBoost**: kategori yang tercantum di `categories` node menuju anak kanan; selain itu ke kiri; nilai missing mengikuti `default_left`. Split numerik: `x < split_condition` ke kiri.
 - **Nilai leaf**: `split_conditions[node]` pada node dengan `left_children[node] == -1`. Cover node: `sum_hessian`.
@@ -173,7 +174,6 @@ Detail perintah di [README Fase 5](README.md#fase-5-integrasi-dan-pengujian).
 - **Deploy gate**: parity PASS, `node --test` PASS, build PASS, E2E PASS pada Preview, baru promote ke Production.
 - **Acceptance**: User Portal produksi Vercel menampilkan estimasi + 6 kontribusi SHAP yang cocok dengan XGBoost Python, Dashboard Data identik dengan statistik 21.553 listing, model card menampilkan metrik `xgb-v1` (`MAE=25446042`, `RMSE=52997228.34`, `MAPE=8.397%`, `R2=0.9371`, `n_test=4311`), tanpa biaya hosting.
 - **Hasil pengujian**:
-  - `2026-12-15`: `npm test` (65/65 PASS): `runtime_data.test.js` (6/6), `fixtures.test.js` (3/3), `validate.test.js` (18/18), `model.predict.test.js` (8/8, `max price diff Rp0` pada 305 kasus), `model.shap.test.js` (6/6, `max shap diff Rp324,54`, aditivitas `<= Rp1.000`, rata-rata `predictRow` ~5,75 ms), `compat.test.js` (3/3), `stats.test.js` (3/3), `api.test.js` (11/11), `frontend_static.test.js` (7/7).
-  - `2026-12-15`: Playwright E2E `tests/e2e/test_user_portal.py` via `node tools/local_server.mjs` (`http://127.0.0.1:3000`): 9/9 PASS (`4.0` s.d. `4.7`, `4.9`), 0 FAIL, 0 error console.
-  - `2026-12-15`: Production Vercel (`https://otovalue-vercel.vercel.app`, `dpl_4F3ogcAMgGpWp9pajfdqNRzcudd2`): smoke test seluruh 5 endpoint + 404 admin PASS (`POST /predictions` cold `2095 ms`, warm `568 ms`, `diff=0`), Playwright E2E `9/9 PASS`, 0 error console.
-  - `2026-12-15`: `npm run build` PASS (entry tunggal `frontend/dist/index.html`, tanpa `developer.html`).
+  - `2026-12-15` (Paket 2 Revisi): `npm test` (75/75 PASS): `runtime_data.test.js` (7/7, `model.json.gz` 729.971 byte), `model.gzip.test.js` (3/3, 100%-node differential check 300 tree / 29.190 node + fail-fast schema + non-retention), `api.test.js` (12/12, CDN & asset headers), `frontend_api.test.js` (5/5, `cachedGet`), `frontend_static.test.js` (7/7), `model.predict.test.js` (8/8, `max price diff Rp0`), `model.shap.test.js` (6/6, `max shap diff Rp324,54`, aditivitas `<= Rp1.000`), `validate.test.js` (18/18), `fixtures.test.js` (3/3), `compat.test.js` (3/3), `stats.test.js` (3/3).
+  - `2026-12-15` (Paket 2 Revisi): Playwright E2E `tests/e2e/test_user_portal.py` via `node tools/local_server.mjs` (`http://127.0.0.1:3000`): 9/9 PASS, 0 FAIL, 0 error console.
+  - `2026-12-15` (Baseline awal): Production Vercel (`https://otovalue-vercel.vercel.app`, `dpl_4F3ogcAMgGpWp9pajfdqNRzcudd2`): smoke test seluruh 5 endpoint + 404 admin PASS (`POST /predictions` cold `2095 ms`, warm `568 ms`, `diff=0`), Playwright E2E `9/9 PASS`, `npm run build` PASS.

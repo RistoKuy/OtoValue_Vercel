@@ -50,17 +50,17 @@ Seluruh endpoint administratif dari proyek induk tidak disertakan dan mengembali
 ## Fase 3: Konfigurasi dan Struktur Proyek
 
 Struktur target:
-- `api/v1/`: lima Vercel Functions Node.js 22 (`health.js`, `predictions.js`, `models/active.js`, `stats/dataset.js`, `brand-types/compatibility.js`) dengan `includeFiles` terpisah per fungsi di `vercel.json` sehingga hanya `predictions.js` yang memaketkan `model.json` (21 MB).
+- `api/v1/`: lima Vercel Functions Node.js 22 (`health.js`, `predictions.js`, `models/active.js`, `stats/dataset.js`, `brand-types/compatibility.js`) dengan `includeFiles` terpisah per fungsi di `vercel.json` sehingga hanya `predictions.js` yang memaketkan `model.json.gz` (729.971 byte).
 - `lib/`: modul bisnis (`config.js`, `data.js`, `validate.js`, `tree.js`, `model.js`, `treeshap.js`, `compat.js`, `stats.js`, `http.js`).
-- `frontend/`: User Portal React + Vite + Tailwind CSS (entry tunggal `index.html`).
-- `data/runtime/`: hasil ekspor offline (`manifest.json`, `model.json`, `categories.json`, `metrics.json`, `listings.json`, `brand_types.json`).
+- `frontend/`: User Portal React + Vite + Tailwind CSS (entry tunggal `index.html`), dengan `cachedGet` di `services/api.js` dan `matchMedia` di `hooks/useWindowSize.js`.
+- `data/runtime/`: hasil ekspor offline (`manifest.json`, `model.json` untuk audit SHA-256 lokal, `model.json.gz` untuk bundle function prediksi, `categories.json`, `metrics.json`, `listings.json`, `brand_types.json`).
 - `source/`: salinan beku `dataset.csv` dan `artifacts/xgb-v1/` dari proyek induk.
 - `tools/`: skrip Python 3.11 offline (`export_runtime.py`, `make_fixtures.py`) serta server lokal opsional `local_server.mjs` untuk menjalankan `frontend/dist` dan `api/v1/*` secara lokal tanpa Vercel CLI login.
 - `tests/`: unit/parity test (`node --test`) dan Playwright E2E (`tests/e2e/test_user_portal.py`).
 
 Variabel environment (lihat `.env.example`):
 - `MIN_YEAR` (default `1930`), `MAX_YEAR` (default `2026`), `MAX_KM` (default `1000000`)
-- `RUNTIME_DATA_DIR` (default `data/runtime`)
+- `RUNTIME_DATA_DIR` (default `data/runtime`), `API_CDN_CACHE_TTL` (default `86400`, set `0` untuk menonaktifkan Edge CDN cache)
 - `SOURCE_ARTIFACT_DIR` (default `source/artifacts/xgb-v1`), `SOURCE_DATASET_PATH` (default `source/dataset.csv`), `E2E_BASE_URL`
 - Frontend: `VITE_API_URL` (kosong = same-origin `/api/v1`), `VITE_API_TIMEOUT_MS` (default `20000`)
 
@@ -78,15 +78,15 @@ C:\python\python313\cpython-3.11.15-windows-x86_64-none\python.exe -m venv .venv
 # Output: exported xgb-v1: 21553 listings, 1883 brand/type pairs -> data\runtime
 ```
 
-Ukuran terukur `data/runtime/` (total 22.378.258 byte / ~21,34 MiB, di bawah batas 60 MB):
-- `model.json`: 21.019.853 byte
+Ukuran terukur `data/runtime/` (total di bawah batas 60 MB):
+- `model.json`: 21.019.853 byte (disimpan lokal untuk audit SHA-256 terhadap `source/artifacts/xgb-v1/model.json`)
+- `model.json.gz`: 729.971 byte (pruned 5 field non-runtime, `NaN` -> `null`, `gzip` level 9 deterministik; di-bundle ke `api/v1/predictions.js`)
 - `listings.json`: 1.233.048 byte (21.553 baris `Bekas`/`Used`)
 - `brand_types.json`: 75.095 byte (1.883 pasangan unik terurut)
 - `categories.json`: 49.567 byte (`brand=46`, `machine_type=2`, `location=20`, `brand_type=1743`)
-- `manifest.json`: 534 byte
-- `metrics.json`: 161 byte
+- `manifest.json` & `metrics.json`
 
-Mesin inferensi JavaScript (`lib/tree.js`, `lib/model.js`, `lib/treeshap.js`) memuat `model.json` dan `categories.json` sekali per instance function, menggunakan `Math.fround` untuk parity float32 XGBoost serta Tree SHAP path-dependent (Algorithm 2).
+Mesin inferensi JavaScript (`lib/tree.js`, `lib/model.js`, `lib/treeshap.js`) memuat `model.json.gz` dan `categories.json` sekali per instance function tanpa menahan objek JSON mentah di `lib/data.js`, melakukan validasi skema fail-fast (`objective`, `gradient_booster`, `feature_names`, `categories`), serta menggunakan `Math.fround` untuk parity float32 XGBoost dan Tree SHAP path-dependent (Algorithm 2). Endpoint `GET /models/active`, `/stats/dataset`, dan `/brand-types/compatibility` mengirim `Cache-Control: public, max-age=0, must-revalidate` + `Vercel-CDN-Cache-Control`, sedangkan `/health`, `POST /predictions`, dan respons error mengirim `Cache-Control: no-store`. Asset `/assets/(.*)` di `vercel.json` memakai `Cache-Control: public, max-age=31536000, immutable`.
 
 ---
 
@@ -122,11 +122,9 @@ $env:E2E_BASE_URL="http://localhost:3000"
 - `tests/fixtures/compat_expected.json`: 10 pasangan uji normalisasi dan kompatibilitas merek/tipe.
 
 ### Log hasil pengujian
-- `2026-12-15`: `npm test` (65/65 PASS): `runtime_data.test.js` (6/6), `fixtures.test.js` (3/3), `validate.test.js` (18/18), `model.predict.test.js` (8/8, `max price diff Rp0`, `loadModel` ~209 ms), `model.shap.test.js` (6/6, `max shap diff Rp324,54`, aditivitas `<= Rp1.000`, rata-rata `predictRow` ~5,75 ms), `compat.test.js` (3/3), `stats.test.js` (3/3), `api.test.js` (11/11), `frontend_static.test.js` (7/7).
-- `2026-12-15`: `tests/e2e/test_user_portal.py` terhadap `node tools/local_server.mjs` (`http://127.0.0.1:3000`): 9/9 PASS (`4.0` s.d. `4.7`, `4.9`), 0 FAIL, 0 error console.
-- `2026-12-15`: `tests/e2e/test_user_portal.py` terhadap Production Vercel (`https://otovalue-vercel.vercel.app`): 9/9 PASS (`4.0` s.d. `4.7`, `4.9`), 0 FAIL, 0 error console.
-- `2026-12-15`: Smoke test `https://otovalue-vercel.vercel.app`: `GET /api/v1/health` (200, `xgb-v1`), `GET /api/v1/models/active` (200, `n_test=4311`), `GET /api/v1/stats/dataset` (200, `total=21553`, `price_histogram=12`), `GET /api/v1/brand-types/compatibility?brand=Geely&brand_type=Avanza` (200, `is_known=true, matches_brand=false`), `POST /api/v1/predictions` (`tipikal`: cold `2095 ms`, warm `568 ms`, `predicted_price=848648192`, `diff=0`, `shap=6`), serta `/api/v1/models`, `/api/v1/datasets`, `/api/v1/developer/overview`, `/docs` mengembalikan 404.
-- `2026-12-15`: `npm run build` PASS (entry tunggal `frontend/dist/index.html`, `184,12 kB` JS, `34,82 kB` CSS, tanpa `developer.html`).
+- `2026-12-15` (Paket 2 Revisi): `npm test` (75/75 PASS): `runtime_data.test.js` (7/7, `model.json.gz` 729.971 byte), `model.gzip.test.js` (3/3, 100%-node differential check 300 tree / 29.190 node + fail-fast schema + non-retention), `api.test.js` (12/12, verifikasi `Cache-Control` / `Vercel-CDN-Cache-Control` / `no-store` / `/assets/(.*)` immutable), `frontend_api.test.js` (5/5, `cachedGet` deduplikasi, eviksi error, isolasi `AbortSignal`, sort query), `frontend_static.test.js` (7/7), `model.predict.test.js` (8/8, `max price diff Rp0`), `model.shap.test.js` (6/6, `max shap diff Rp324,54`, aditivitas `<= Rp1.000`), `validate.test.js` (18/18), `fixtures.test.js` (3/3), `compat.test.js` (3/3), `stats.test.js` (3/3).
+- `2026-12-15` (Paket 2 Revisi): `.venv\Scripts\python.exe -m pytest tests/e2e/test_user_portal.py` terhadap `node tools/local_server.mjs` (`http://127.0.0.1:3000`): 9/9 PASS, 0 FAIL, 0 error console.
+- `2026-12-15` (Baseline awal): `npm test` (65/65 PASS), Playwright E2E lokal (9/9 PASS), Production Vercel (`https://otovalue-vercel.vercel.app`, `dpl_4F3ogcAMgGpWp9pajfdqNRzcudd2`): smoke test seluruh 5 endpoint + 404 admin PASS (`POST /predictions` cold `2095 ms`, warm `568 ms`, `diff=0`), Playwright E2E `9/9 PASS`, `npm run build` PASS.
 
 ---
 
@@ -143,7 +141,7 @@ npx vercel
 npx vercel --prod
 ```
 
-Atur environment variables (`MIN_YEAR`, `MAX_YEAR`, `MAX_KM`, `RUNTIME_DATA_DIR`) pada Vercel Project Settings sebelum promote ke Production.
+Atur environment variables (`MIN_YEAR`, `MAX_YEAR`, `MAX_KM`, `RUNTIME_DATA_DIR`, `API_CDN_CACHE_TTL`) pada Vercel Project Settings sebelum promote ke Production.
 
 Status deploy (`2026-12-15`):
 - Project: `aristo-baadis-projects/otovalue-vercel` (`MIN_YEAR`, `MAX_YEAR`, `MAX_KM`, `RUNTIME_DATA_DIR` terpasang di Preview dan Production).

@@ -16,7 +16,8 @@
     "brand_type"
   ],
   "model_sha256": "892d9295672ed05f25844b809ac6e9e2b4900b6ee0354c3531ea96224b06833f",
+  "model_gz_sha256": "b197cf439110890fdb7840e4e21a2915acb45edd3504f2ede72fdcd35a08e6d0",
   "dataset_sha256": "447af4181471362933a4e71f04cf7a51c72c7a610e2d4167669017ac8b208827",
   "listing_rows": 21553,
-  "exported_at": "2026-12-15T07:18:39+00:00"
+  "exported_at": "2026-12-15T14:37:37+00:00"
 }

@@ -29,5 +29,5 @@ export async function POST(request) {
       base_value: base,
       features,
     },
-  });
+  }, 200, { "cache-control": "no-store" });
 }

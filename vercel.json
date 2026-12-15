@@ -5,7 +5,7 @@
   "functions": {
     "api/v1/predictions.js": {
       "maxDuration": 30,
-      "includeFiles": "data/runtime/{manifest,model,categories}.json"
+      "includeFiles": "data/runtime/{manifest.json,categories.json,model.json.gz}"
     },
     "api/v1/health.js": {
       "maxDuration": 10,
@@ -23,5 +23,16 @@
       "maxDuration": 10,
       "includeFiles": "data/runtime/brand_types.json"
     }
-  }
+  },
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
 }

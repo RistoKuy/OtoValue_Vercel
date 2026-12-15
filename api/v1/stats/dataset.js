@@ -1,4 +1,4 @@
-import { err, json } from "../../../lib/http.js";
+import { cachedJson, err } from "../../../lib/http.js";
 import { computeDatasetStats, getListingsRows, parseStatsFilters } from "../../../lib/stats.js";
 
 export function GET(request) {
@@ -6,5 +6,5 @@ export function GET(request) {
   if (!parsed.ok) {
     return err(parsed.detail, 422);
   }
-  return json(computeDatasetStats(getListingsRows(), parsed.filters));
+  return cachedJson(computeDatasetStats(getListingsRows(), parsed.filters));
 }

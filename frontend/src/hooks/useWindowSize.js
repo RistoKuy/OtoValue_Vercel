@@ -4,15 +4,18 @@ import { useEffect, useState } from "react";
 // Batas 768px = batas tablet portrait: di bawahnya Bottom Navigation,
 // di atasnya Sidebar statis.
 export function useWindowSize(breakpoint = 768) {
-  const [width, setWidth] = useState(() =>
-    typeof window === "undefined" ? breakpoint : window.innerWidth
+  const query = `(max-width: ${breakpoint - 1}px)`;
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(query).matches
   );
 
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    const mql = window.matchMedia(query);
+    setIsMobile(mql.matches);
+    const onChange = (e) => setIsMobile(e.matches);
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, [query]);
 
-  return { width, isMobile: width < breakpoint, isDesktop: width >= breakpoint };
+  return { isMobile, isDesktop: !isMobile };
 }

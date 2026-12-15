@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
 
 const RUNTIME_DIR = process.env.RUNTIME_DATA_DIR || "data/runtime";
 
@@ -48,6 +49,19 @@ test("model.json and metrics.json are byte copies of source", () => {
   assert.equal(sha256(join(RUNTIME_DIR, "model.json")), sha256("source/artifacts/xgb-v1/model.json"));
   assert.equal(manifest.model_sha256, sha256("source/artifacts/xgb-v1/model.json"));
   assert.equal(sha256(join(RUNTIME_DIR, "metrics.json")), sha256("source/artifacts/xgb-v1/metrics.json"));
+});
+
+test("model.json.gz is pruned, NaN-free, below 1 MB, and matches manifest sha256", () => {
+  const manifest = readJson(join(RUNTIME_DIR, "manifest.json"));
+  const gzPath = join(RUNTIME_DIR, "model.json.gz");
+  assert.ok(statSync(gzPath).size < 1024 * 1024);
+  assert.equal(manifest.model_gz_sha256, sha256(gzPath));
+
+  const parsed = JSON.parse(gunzipSync(readFileSync(gzPath)).toString("utf8"));
+  const firstTree = parsed.learner.gradient_booster.model.trees[0];
+  for (const dropped of ["base_weights", "loss_changes", "parents", "id", "tree_param"]) {
+    assert.equal(dropped in firstTree, false);
+  }
 });
 
 test("listings hold 21553 integer-typed rows", () => {
