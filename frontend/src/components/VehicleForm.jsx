@@ -132,12 +132,9 @@ export function VehicleForm({ onSubmit, loading }) {
           </select>
         </Field>
         <Field id="brand_type" label="Tipe" error={errors.brand_type} hint="Tulis tipe lengkap, contoh: City 1.5 E Sedan.">
-          <input {...inputProps("brand_type")} list="brand-type-list" value={values.brand_type}
+          <input {...inputProps("brand_type")} value={values.brand_type}
             onChange={set("brand_type")} onBlur={(e) => setValues((v) => ({ ...v, brand_type: removeBrandPrefix(e.target.value) }))}
             placeholder="cth: City 1.5 E Sedan" autoComplete="off" />
-          <datalist id="brand-type-list">
-            {options.brand_type_top.map((t) => <option key={t} value={t} />)}
-          </datalist>
         </Field>
         <Field id="machine_type" label="Transmisi" error={errors.machine_type}>
           <select {...inputProps("machine_type")} value={values.machine_type} onChange={set("machine_type")}>
